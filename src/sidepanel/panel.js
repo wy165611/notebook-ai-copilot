@@ -1027,8 +1027,10 @@ async function send(fix, opts = {}) {
     if (mode === 'terminal') { const n = normalizeShell(code); code = n.code; notes = n.notes.join('；'); }
     const llm = mode === 'chat' ? r.text : '```' + (mode === 'terminal' ? 'bash' : 'python') + '\n' + code + '```';
     updateRecord(uRec, { llm: userMessage.slice(0, LLM_MAX) });
+    // 只在思考参数真的发出去时才显示档位（当前模型不支持的档位不会传参数）
     const lvl = THINKING_LEVELS.find((l) => l.id === settings.thinking);
-    const meta = `${r.providerLabel} · ${r.model}` + (settings.thinking !== 'default' ? ` · 思考：${lvl.label}` : '') +
+    const thinkUsed = lvl && settings.thinking !== 'default' && supportedThinking(settings.active, r.model).includes(settings.thinking) && !r.notice;
+    const meta = `${r.providerLabel} · ${r.model}` + (thinkUsed ? ` · 思考：${lvl.label}` : '') +
       (useCtx && !termFound && (ctx.cellCode || ctx.errorOutput || output) ? ' · 已附带上下文' : '') + (images.length ? ` · ${images.length} 张图片` : '') +
       (fix ? (termFound ? ' · 已读取终端输出' : isError === false ? ' · 已读取运行输出' : ' · 已读取报错') : '') + (mode !== 'notebook' ? ` · ${MODE_LABELS[mode]}模式` : '');
     const bRec = record({ role: 'bot', mode, text: r.text, code, meta, notes: notes || undefined, llm: llm.slice(0, LLM_MAX) }, convId);
