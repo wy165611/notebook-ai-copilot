@@ -1146,7 +1146,7 @@ def test_options(ctx, sw):
           and p.input_value('input[data-p="bailian"][data-f="model"]') == 'deepseek-v4.1-flash')
     check('[options] DeepSeek 官方默认 https://api.deepseek.com + deepseek-flash', p.input_value('input[data-p="deepseek"][data-f="baseUrl"]') == 'https://api.deepseek.com'
           and p.input_value('input[data-p="deepseek"][data-f="model"]') == 'deepseek-flash')
-    check('[options] Gemini 默认 gemini-3.5-flash', p.input_value('input[data-p="gemini"][data-f="model"]') == 'gemini-3.5-flash')
+    check('[options] Gemini 默认 gemini-4-hydrogen', p.input_value('input[data-p="gemini"][data-f="model"]') == 'gemini-4-hydrogen')
     p.fill('input[data-p="bailian"][data-f="apiKey"]', 'sk-dummy-bailian')
     p.fill('input[data-p="deepseek"][data-f="apiKey"]', 'sk-dummy-deepseek')
     p.click('#save')

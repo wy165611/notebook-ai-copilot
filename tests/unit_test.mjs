@@ -34,6 +34,15 @@ assert.deepEqual(thinkingParams('bailian', 'glm-5.3', 'off'), { enable_thinking:
 assert.deepEqual(thinkingParams('gemini', 'gemini-3.5-flash', 'off'), { thinkingConfig: { thinkingLevel: 'minimal' } });
 assert.ok(!supportedThinking('gemini', 'gemini-3.8-flash').includes('off'));
 assert.deepEqual(thinkingParams('gemini', 'gemini-2.5-flash', 'off'), { thinkingConfig: { thinkingBudget: 0 } });
+// Gemini 默认模型用当前的 Gemini 4 Hydrogen（gemini-3.5-flash 已弃用）；Gemini 4 / Pro 不支持 minimal，“关闭”要变灰、不传参数
+assert.equal(PRESETS.gemini.model, 'gemini-4-hydrogen');
+assert.ok(!PRESETS.gemini.suggestions.includes('gemini-3.5-flash'));
+for (const gm of ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.1-pro-preview']) {
+  assert.ok(!supportedThinking('gemini', gm).includes('off'), gm);
+  assert.deepEqual(thinkingParams('gemini', gm, 'off'), {}, gm);
+  assert.deepEqual(thinkingParams('gemini', gm, 'high'), { thinkingConfig: { thinkingLevel: 'high' } }, gm);
+}
+assert.ok(supportedThinking('gemini', 'gemini-3.6-flash').includes('off'));
 assert.deepEqual(thinkingParams('custom', 'gpt-x', 'high'), { reasoning_effort: 'high' });
 assert.deepEqual(thinkingParams('bailian', 'qwen3.8-max', 'default'), {});
 assert.deepEqual(filterChatModels(['qwen3.8-max', 'paraformer-v2', 'qwen-tts', 'text-embedding-v4', 'qwen3-vl-plus', 'wanx2.1-t2i']), ['qwen3.8-max', 'qwen3-vl-plus']);

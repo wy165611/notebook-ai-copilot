@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const NOTES = {
   bailian: '默认模型 deepseek-v4.1-flash（DeepSeek-V4.1-Flash 最新版 1017）。同一个 Key 还能用 qwen3.8-max、kimi-k3、glm-5.3 等；带 “/” 的第三方模型需要先在百炼控制台开通。',
   deepseek: '官方接口地址是 https://api.deepseek.com，模型名 deepseek-flash 目前由 DeepSeek-V4.1-Flash-1017 提供。',
-  gemini: '默认 gemini-3.5-flash。Google 已把 3.5 Flash 标为弃用，请求会自动转到 gemini-3.6-flash；国内网络通常无法直连。',
+  gemini: '默认 gemini-4-hydrogen（Gemini 4 Hydrogen，速度快、有免费额度）。也可以选 gemini-4-neon、gemini-4-carbon、gemini-3.8-flash 等；gemini-3.5-flash 已弃用（请求会被转到 gemini-3.6-flash）。国内网络通常无法直连。',
   custom: '任意 OpenAI 兼容接口（填到 /v1 为止）。保存时 Chrome 会请求访问该网站的权限。'
 };
 
@@ -122,7 +122,9 @@ $('save').addEventListener('click', async () => {
     if (!providers[id].baseUrl) providers[id].baseUrl = PRESETS[id].baseUrl;
     if (!providers[id].model) providers[id].model = PRESETS[id].model;
   }
-  const temperature = Math.min(1, Math.max(0, Number($('temperature').value) || DEFAULTS.temperature));
+  const tRaw = $('temperature').value.trim();
+  const tNum = Number(tRaw);
+  const temperature = tRaw !== '' && Number.isFinite(tNum) ? Math.min(1, Math.max(0, tNum)) : DEFAULTS.temperature; // 0 是合法值
   try {
     const denied = [];
     // 自定义/改过的地址需要额外授权（内置的百炼、DeepSeek、Gemini 已在 manifest 中声明）

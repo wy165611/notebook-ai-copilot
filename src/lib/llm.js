@@ -21,8 +21,8 @@ export const PRESETS = {
   gemini: {
     label: 'Google Gemini', kind: 'gemini', flavor: 'gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
-    model: 'gemini-3.5-flash',
-    suggestions: ['gemini-3.5-flash', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+    model: 'gemini-4-hydrogen',
+    suggestions: ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'],
     keyUrl: 'https://aistudio.google.com/apikey'
   },
   custom: {
@@ -88,7 +88,8 @@ export function supportedThinking(providerId, model) {
   }
   if (flavor === 'gemini') {
     if (/gemini-2\.5/.test(m)) return ['default', 'off', 'low', 'medium', 'high', 'max'];
-    if (/gemini-3\.8/.test(m)) return ['default', 'low', 'medium', 'high']; // 3.8 Flash 不支持 minimal
+    // Gemini 4、3.8 Flash 和 Pro 系列不支持 minimal（“关闭”映射成 minimal），只有 low / medium / high
+    if (/gemini-4|gemini-3\.8|-pro\b/.test(m)) return ['default', 'low', 'medium', 'high'];
     return ['default', 'off', 'low', 'medium', 'high'];
   }
   return ['default', 'low', 'medium', 'high'];
@@ -366,7 +367,8 @@ export async function generate(settings, { platform, hardware, userMessage, hist
   if (!model) throw new Error('请先选择或输入模型 ID');
   const sys = systemPrompt(platform, hardware, mode);
   const think = thinkingParams(id, model, settings.thinking);
-  const temperature = Number(settings.temperature) || 0.2;
+  const t = Number(settings.temperature);
+  const temperature = Number.isFinite(t) && settings.temperature !== '' && settings.temperature != null ? t : 0.2; // 0 是合法值，不能用 || 兜底
 
   async function once(withThinking) {
     if (p.kind === 'gemini') {
