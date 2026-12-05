@@ -1,8 +1,17 @@
 # Notebook AI Copilot
 
-一个 Chrome 扩展（Manifest V3）：在 **飞桨 AI Studio**、**ModelScope（魔搭）**、**Kaggle**、**安睿云 JupyterLab** 的网页 Notebook 里，用**你自己的 API Key** 调大模型写代码。默认用 **阿里云百炼 + DeepSeek-V4.1-Flash**，也支持 DeepSeek 官方、Google Gemini 和任意 OpenAI 兼容接口。
+> 在网页 Notebook 旁边放一个 AI 编程助手：用**你自己的 API Key**，把需求变成可运行的代码，**确认之后**才插入和运行。
+
+一个 Chrome 扩展（Manifest V3，纯 JS，无需构建），支持 **飞桨 AI Studio**、**ModelScope（魔搭）**、**Kaggle**、**安睿云 JupyterLab** 以及自建 JupyterLab。默认用 **阿里云百炼 + DeepSeek-V4.1-Flash**，也支持 DeepSeek 官方、Google Gemini 和任意 OpenAI 兼容接口。
+
+- **三种模式**：Notebook（写单元格）、终端（写 bash 命令）、聊天（答疑解惑）
+- **读运行结果**：运行出错时读取报错给出修复，运行成功时给出下一步
+- **按硬件写代码**：自动识别 NVIDIA / AMD（ROCm）/ 仅 CPU
+- **只在本机**：Key 和对话记录只存在 `chrome.storage.local`，没有后台服务器
 
 > 生成的代码**先给你看**；你点“插入到新单元格”才会写进 Notebook；点“插入并运行”还要再**确认一次**才会运行。没有确认，什么都不会执行。
+
+*English: a Chrome extension that uses your own LLM API key (Bailian, DeepSeek, Gemini or any OpenAI-compatible API) to write code into Baidu AI Studio, ModelScope, Kaggle and JupyterLab notebooks — nothing is inserted or run until you confirm.*
 
 ![测试截图：JupyterLab + 侧边栏](docs/screenshot.png)
 
@@ -63,17 +72,17 @@ Chrome 偶尔会提示“停用开发者模式扩展”，点关闭即可。
 |---|---|---|---|
 | **阿里云百炼**（默认） | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `deepseek-v4.1-flash` | 这个 ID 对应 DeepSeek-V4.1-Flash 的最新版 1017；文档里也列出了快照 `deepseek-v4.1-flash-1017`，可在模型列表里切换。同一个 Key 还能用 `qwen3.8-max`、`kimi-k3`、`glm-5.3` 等。带 “/” 的第三方模型要先在百炼控制台开通，否则会返回 400“未开通”；有些旧模型会返回 403，侧边栏会直接告诉你原因。 |
 | DeepSeek 官方 | `https://api.deepseek.com` | `deepseek-flash` | 官方文档说明 `deepseek-flash` 目前由 DeepSeek-V4.1-Flash-1017 提供。 |
-| Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | `gemini-3.5-flash` | Google 已在 2026-10-08 把 3.5 Flash 标为弃用，请求会自动转到 `gemini-3.6-flash`；也可以选 `gemini-3.6-flash`、`gemini-3.8-flash`。国内网络通常无法直连。免费 Key：[Google AI Studio](https://aistudio.google.com/apikey)。 |
+| Google Gemini | `https://generativelanguage.googleapis.com/v1beta` | `gemini-4-hydrogen` | Gemini 4 Hydrogen：速度快、适合日常写代码，有免费额度；也可以选 `gemini-4-neon`、`gemini-4-carbon`、`gemini-3.8-flash`、`gemini-3.6-flash`、`gemini-3.5-flash-lite`。旧的 `gemini-3.5-flash` 已弃用（请求会被自动转到 `gemini-3.6-flash`）。国内网络通常无法直连。免费 Key：[Google AI Studio](https://aistudio.google.com/apikey)。 |
 | 自定义（OpenAI 兼容） | 自己填（到 `/v1` 为止） | 自己填 | 保存时 Chrome 会弹窗请求访问该网站的权限，请点允许。 |
 
 模型列表：OpenAI 兼容接口调用 `GET {Base URL}/models`，Gemini 调用 `models.list`。列表会去掉语音、向量、图像这类不能对话的模型。
 
 ### 思考强度怎么映射
 
-| 档位 | DeepSeek 官方 | 百炼 deepseek-v4.x | 百炼 qwen | 百炼 kimi / glm | Gemini 3.x | 自定义 |
+| 档位 | DeepSeek 官方 | 百炼 deepseek-v4.x | 百炼 qwen | 百炼 kimi / glm | Gemini 3.x / 4 | 自定义 |
 |---|---|---|---|---|---|---|
 | 默认 | 不传参数 | 不传参数 | 不传参数 | 不传参数 | 不传参数 | 不传参数 |
-| 关闭 | `thinking:{type:"disabled"}` | `enable_thinking:false` | `enable_thinking:false` | `enable_thinking:false` | `thinkingLevel:"minimal"`（3.8 不支持） | — |
+| 关闭 | `thinking:{type:"disabled"}` | `enable_thinking:false` | `enable_thinking:false` | `enable_thinking:false` | `thinkingLevel:"minimal"`（Gemini 4、3.8 Flash、Pro 不支持） | — |
 | 低 | `thinking:{type:"enabled"}` + `reasoning_effort:"low"` | `enable_thinking:true` + `reasoning_effort:"low"` | `thinking_budget:1024` | — | `thinkingLevel:"low"` | `reasoning_effort:"low"` |
 | 中 | — | — | `thinking_budget:4096` | — | `"medium"` | `"medium"` |
 | 高 | `reasoning_effort:"high"` | `reasoning_effort:"high"` | `thinking_budget:16384` | `enable_thinking:true` | `"high"` | `"high"` |
